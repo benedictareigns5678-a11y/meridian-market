@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meridian Market — Merch Drop / Vol. 01</title>
+<meta name="description" content="Meridian Market — placeholder merch for people who move first. Your kit. Your move.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#0B0B0D;color:#F4F4F0;font-family:'Hanken Grotesk',system-ui,-apple-system,sans-serif;min-height:100vh;position:relative;overflow-x:hidden;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;}
+  ::selection{background:#CBFF3D;color:#0B0B0D}
+  a{color:inherit}
+  button{font:inherit}
+
+  @keyframes mrq{to{transform:translateX(-50%)}}
+  @keyframes hup{from{opacity:0;transform:translateY(115%)}to{opacity:1;transform:translateY(0)}}
+  @keyframes hintb{0%,100%{transform:translateY(0);opacity:.45}50%{transform:translateY(8px);opacity:1}}
+  @keyframes fadein{from{opacity:0}to{opacity:1}}
+  @keyframes pop{from{opacity:0;transform:translateY(34px) scale(.985)}to{opacity:1;transform:none}}
+
+  /* Loader */
+  .loader{position:fixed;inset:0;z-index:200;background:#0B0B0D;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;transition:transform .85s cubic-bezier(.76,0,.24,1),opacity .85s ease;}
+  .loader-brand{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(26px,5vw,42px);letter-spacing:-0.03em;}
+  .loader-timer{font-family:'Spline Sans Mono',monospace;font-size:clamp(60px,15vw,140px);font-weight:500;color:#CBFF3D;line-height:1;letter-spacing:-0.02em;}
+  .loader-bar{width:min(340px,70vw);height:2px;background:rgba(244,244,240,0.12);overflow:hidden;}
+  .loader-bar > i{display:block;height:100%;background:#CBFF3D;transform:scaleX(0);transform-origin:left;}
+  .loader-label{font-family:'Spline Sans Mono',monospace;font-size:11px;letter-spacing:0.4em;text-transform:uppercase;color:rgba(244,244,240,0.5);}
+
+  /* Nav */
+  .nav{position:fixed;top:0;left:0;width:100%;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:16px clamp(16px,4vw,48px);border-bottom:1px solid rgba(244,244,240,0);background:rgba(11,11,13,0);transition:background .4s ease,border-color .4s ease,backdrop-filter .4s ease;}
+  .nav.scrolled{background:rgba(11,11,13,0.72);backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px);border-color:rgba(244,244,240,0.08);}
+  .brand{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:19px;letter-spacing:-0.02em;color:#F4F4F0;text-decoration:none;display:flex;align-items:center;gap:9px;}
+  .brand .dot{width:11px;height:11px;background:#CBFF3D;border-radius:50%;display:inline-block;}
+  .nav-links{display:flex;align-items:center;gap:26px;}
+  .nav-links a{font-family:'Spline Sans Mono',monospace;font-size:12px;color:rgba(244,244,240,0.7);text-decoration:none;transition:color .25s;}
+  .nav-links a:hover{color:#CBFF3D;}
+  .nav-right{display:flex;align-items:center;gap:12px;}
+  .menu-btn{display:none;align-items:center;background:none;border:none;color:#F4F4F0;font-family:'Spline Sans Mono',monospace;font-size:12px;cursor:pointer;letter-spacing:0.12em;}
+  .cart-btn{display:inline-flex;align-items:center;gap:8px;background:rgba(244,244,240,0.06);border:1px solid rgba(244,244,240,0.14);color:#F4F4F0;font-family:'Spline Sans Mono',monospace;font-size:12px;padding:9px 16px;border-radius:999px;cursor:pointer;transition:all .25s;}
+  .cart-btn:hover{background:#CBFF3D;color:#0B0B0D;border-color:#CBFF3D;}
+
+  @media (max-width: 820px){
+    .nav-links{display:none;}
+    .menu-btn{display:inline-flex;}
+  }
+
+  /* Mobile menu */
+  .mobile-menu{position:fixed;inset:0;z-index:150;background:#0B0B0D;display:flex;flex-direction:column;padding:22px clamp(16px,4vw,48px);animation:fadein .3s ease;}
+  .mobile-menu-top{display:flex;justify-content:space-between;align-items:center;}
+  .mobile-menu-close{background:none;border:none;color:#F4F4F0;font-family:'Spline Sans Mono',monospace;font-size:13px;cursor:pointer;letter-spacing:0.12em;}
+  .mobile-menu-list{flex:1;display:flex;flex-direction:column;justify-content:center;gap:4px;}
+  .mobile-menu-list a{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:clamp(34px,10vw,66px);letter-spacing:-0.03em;color:#F4F4F0;text-decoration:none;line-height:1.08;transition:color .2s;}
+  .mobile-menu-list a:hover{color:#CBFF3D;}
+  .mobile-menu-foot{font-family:'Spline Sans Mono',monospace;font-size:11px;letter-spacing:0.3em;text-transform:uppercase;color:rgba(244,244,240,0.4);}
+
+  /* Hero */
+  .hero{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:120px 20px 80px;overflow:hidden;}
+  .hero-bg{position:absolute;inset:-6% 0 0;background-image:url('images/hero-bg.jpg');background-size:cover;background-position:center 62%;background-repeat:no-repeat;will-change:transform;z-index:0;}
+  .hero-grad-1{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,11,13,0.78) 0%,rgba(11,11,13,0.42) 34%,rgba(11,11,13,0.55) 70%,rgba(11,11,13,0.96) 100%);pointer-events:none;z-index:1;}
+  .hero-grad-2{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,transparent 42%,rgba(11,11,13,0.55) 100%);pointer-events:none;z-index:1;}
+  .hero-glow{position:absolute;top:22%;left:50%;transform:translateX(-50%);width:min(760px,92vw);height:520px;background:radial-gradient(ellipse at center,rgba(203,255,61,0.10),transparent 66%);pointer-events:none;z-index:1;}
+  .hero-inner{position:relative;z-index:2;max-width:1120px;will-change:transform,opacity;}
+  .hero-eyebrow-wrap{overflow:hidden;margin-bottom:26px;}
+  .hero-eyebrow{display:inline-block;font-family:'Spline Sans Mono',monospace;font-size:12px;letter-spacing:0.42em;text-transform:uppercase;color:#CBFF3D;animation:hup .9s cubic-bezier(.16,1,.3,1) .22s both;}
+  .hero-h1{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(44px,9vw,130px);line-height:0.95;letter-spacing:-0.04em;margin:0;}
+  .hero-h1 .line{display:block;overflow:hidden;}
+  .hero-h1 .line > span{display:inline-block;}
+  .hero-h1 .line-1 > span{animation:hup 1s cubic-bezier(.16,1,.3,1) .34s both;}
+  .hero-h1 .line-2 > span{color:#CBFF3D;animation:hup 1s cubic-bezier(.16,1,.3,1) .46s both;}
+  .hero-sub{font-family:'Hanken Grotesk',sans-serif;font-size:clamp(15px,2vw,21px);color:rgba(244,244,240,0.6);margin-top:26px;animation:hup 1s cubic-bezier(.16,1,.3,1) .6s both;}
+  .hero-hint{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;z-index:2;}
+  .hero-hint-label{font-family:'Spline Sans Mono',monospace;font-size:11px;letter-spacing:0.3em;text-transform:uppercase;color:rgba(244,244,240,0.5);}
+  .hero-hint-mouse{width:22px;height:34px;border:1.5px solid rgba(244,244,240,0.28);border-radius:12px;display:flex;justify-content:center;padding-top:6px;}
+  .hero-hint-mouse > i{display:block;width:3px;height:7px;background:#CBFF3D;border-radius:2px;animation:hintb 1.6s ease-in-out infinite;}
+
+  /* Showcase */
+  .showcase{position:relative;height:160vh;}
+  .showcase-sticky{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;}
+  .showcase-life{position:absolute;inset:-9% 0 0;will-change:transform;}
+  .showcase-life img{width:100%;height:100%;object-fit:cover;display:block;}
+  .showcase-grad{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,11,13,0.52) 0%,rgba(11,11,13,0.04) 26%,rgba(11,11,13,0.10) 52%,rgba(11,11,13,0.72) 82%,rgba(11,11,13,0.97) 100%);pointer-events:none;z-index:1;}
+  .showcase-index{position:absolute;top:8vh;left:clamp(16px,5vw,72px);font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(130px,27vw,380px);line-height:.78;color:#F4F4F0;opacity:.07;pointer-events:none;z-index:1;letter-spacing:-0.05em;will-change:transform;}
+  .showcase-meta{position:absolute;left:clamp(16px,5vw,72px);right:clamp(16px,5vw,72px);bottom:clamp(48px,9vh,108px);z-index:3;display:flex;flex-direction:column;gap:16px;max-width:640px;color:#F4F4F0;will-change:transform,opacity;}
+  .showcase-cat{font-family:'Spline Sans Mono',monospace;font-size:12px;letter-spacing:0.2em;text-transform:uppercase;color:#CBFF3D;display:flex;align-items:center;gap:12px;}
+  .showcase-cat .rule{width:30px;height:1px;background:#CBFF3D;display:inline-block;}
+  .showcase-name{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(46px,8.4vw,124px);line-height:.88;letter-spacing:-0.04em;margin:0;text-shadow:0 4px 40px rgba(0,0,0,0.45);}
+  .showcase-blurb{font-family:'Hanken Grotesk',sans-serif;font-size:clamp(15px,1.7vw,20px);line-height:1.5;color:rgba(244,244,240,0.8);max-width:46ch;}
+  .showcase-cta{align-self:flex-start;margin-top:8px;background:#CBFF3D;border:none;color:#0B0B0D;font-family:'Spline Sans Mono',monospace;font-weight:500;font-size:13px;letter-spacing:0.04em;padding:14px 28px;border-radius:999px;cursor:pointer;transition:transform .2s,box-shadow .2s;}
+  .showcase-cta:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(203,255,61,0.3);}
+
+  /* Manifesto */
+  .manifesto{padding:clamp(72px,10vh,124px) clamp(20px,6vw,120px);opacity:0;transform:translateY(32px);transition:opacity .9s ease,transform .9s cubic-bezier(.16,1,.3,1);}
+  .manifesto-inner{max-width:1160px;margin:0 auto;}
+  .manifesto-eyebrow{font-family:'Spline Sans Mono',monospace;font-size:12px;letter-spacing:0.34em;text-transform:uppercase;color:#CBFF3D;}
+  .manifesto-h{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:clamp(32px,5.4vw,80px);line-height:1.02;letter-spacing:-0.035em;margin:22px 0 0;max-width:16ch;}
+  .manifesto-h .accent{color:#CBFF3D;}
+  .manifesto-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:clamp(28px,4vw,72px);margin-top:clamp(34px,5vh,60px);}
+  .manifesto-copy{font-family:'Hanken Grotesk',sans-serif;font-size:clamp(15px,1.7vw,19px);line-height:1.65;color:rgba(244,244,240,0.66);}
+  .manifesto-list{display:flex;flex-direction:column;gap:0;}
+  .manifesto-row{display:flex;justify-content:space-between;padding:16px 0;border-top:1px solid rgba(244,244,240,0.1);}
+  .manifesto-row:last-child{border-bottom:1px solid rgba(244,244,240,0.1);}
+  .manifesto-key{font-family:'Spline Sans Mono',monospace;font-size:13px;color:rgba(244,244,240,0.5);}
+  .manifesto-val{font-family:'Hanken Grotesk',sans-serif;font-weight:600;}
+
+  /* Product grid */
+  .grid-section{padding:clamp(60px,9vh,120px) clamp(16px,4vw,48px) clamp(80px,12vh,160px);border-top:1px solid rgba(244,244,240,0.07);}
+  .grid-head{max-width:1400px;margin:0 auto 40px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;}
+  .grid-title{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(32px,5vw,64px);letter-spacing:-0.03em;margin:0;}
+  .grid-count{font-family:'Spline Sans Mono',monospace;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:rgba(244,244,240,0.45);}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:clamp(14px,2vw,26px);max-width:1400px;margin:0 auto;}
+  .card{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s cubic-bezier(.16,1,.3,1);}
+  .card-media{position:relative;border-radius:16px;overflow:hidden;background:#16161A;border:1px solid rgba(244,244,240,0.06);transition:transform .3s cubic-bezier(.16,1,.3,1),box-shadow .3s,border-color .3s;}
+  .card-media:hover{transform:translateY(-5px);box-shadow:0 24px 48px rgba(0,0,0,0.45);border-color:rgba(203,255,61,0.35);}
+  .card-media img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;}
+  .card-media-placeholder{width:100%;aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;background:#16161A;color:rgba(244,244,240,0.35);font-family:'Spline Sans Mono',monospace;font-size:12px;letter-spacing:0.14em;text-transform:uppercase;padding:12px;text-align:center;}
+  .card-cover{position:absolute;inset:0;z-index:1;background:none;border:none;cursor:pointer;}
+  .card-quick{position:absolute;z-index:2;left:12px;right:12px;bottom:12px;background:rgba(11,11,13,0.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(244,244,240,0.16);color:#F4F4F0;font-family:'Spline Sans Mono',monospace;font-size:12px;letter-spacing:0.04em;padding:11px;border-radius:10px;cursor:pointer;transition:all .22s;}
+  .card-quick:hover{background:#CBFF3D;color:#0B0B0D;border-color:#CBFF3D;}
+  .card-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:14px;}
+  .card-name{background:none;border:none;padding:0;text-align:left;font-family:'Hanken Grotesk',sans-serif;font-weight:600;font-size:15px;color:#F4F4F0;cursor:pointer;transition:color .2s;}
+  .card-name:hover{color:#CBFF3D;}
+  .card-price{font-family:'Spline Sans Mono',monospace;font-size:14px;color:rgba(244,244,240,0.85);white-space:nowrap;}
+  .card-cat{display:block;font-family:'Spline Sans Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:rgba(244,244,240,0.4);margin-top:4px;}
+
+  /* Reviews */
+  .reviews-section{padding:clamp(70px,10vh,130px) 0;border-top:1px solid rgba(244,244,240,0.07);overflow:hidden;}
+  .reviews-head{max-width:1400px;margin:0 auto 44px;padding:0 clamp(16px,4vw,48px);}
+  .reviews-eyebrow{font-family:'Spline Sans Mono',monospace;font-size:12px;letter-spacing:0.34em;text-transform:uppercase;color:#CBFF3D;}
+  .reviews-title{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(28px,4.4vw,56px);letter-spacing:-0.03em;margin:18px 0 0;}
+  .marquee{overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);}
+  .marquee-track{display:flex;gap:22px;width:max-content;animation:mrq 34s linear infinite;}
+  .review{width:min(400px,82vw);flex:none;background:#111114;border:1px solid rgba(244,244,240,0.08);border-radius:18px;padding:28px;display:flex;flex-direction:column;gap:16px;}
+  .review-stars{color:#CBFF3D;font-size:15px;letter-spacing:2px;}
+  .review-text{font-family:'Hanken Grotesk',sans-serif;font-size:16px;line-height:1.55;color:rgba(244,244,240,0.86);flex:1;}
+  .review-name{font-family:'Hanken Grotesk',sans-serif;font-weight:600;font-size:14px;}
+  .review-tag{font-family:'Spline Sans Mono',monospace;font-size:11px;color:rgba(244,244,240,0.4);letter-spacing:0.06em;}
+
+  /* Footer */
+  .footer{position:relative;border-top:1px solid rgba(244,244,240,0.1);overflow:hidden;background:linear-gradient(180deg,#0B0B0D 0%,#0E0E11 100%);}
+  .footer-glow{position:absolute;top:-30%;left:50%;transform:translateX(-50%);width:min(900px,120vw);height:520px;background:radial-gradient(ellipse at center,rgba(203,255,61,0.07),transparent 68%);pointer-events:none;}
+  .footer-top{position:relative;max-width:1400px;margin:0 auto;padding:clamp(56px,9vh,116px) clamp(16px,4vw,48px) clamp(38px,5vh,58px);display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:clamp(28px,4vw,72px);}
+  .footer-lead{display:flex;flex-direction:column;gap:20px;}
+  .footer-eyebrow{font-family:'Spline Sans Mono',monospace;font-size:12px;letter-spacing:0.34em;text-transform:uppercase;color:#CBFF3D;display:flex;align-items:center;gap:12px;}
+  .footer-eyebrow .rule{width:30px;height:1px;background:#CBFF3D;display:inline-block;}
+  .footer-h{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(38px,6.4vw,92px);line-height:.9;letter-spacing:-0.04em;margin:0;}
+  .footer-sub{display:flex;flex-direction:column;gap:14px;flex:1;min-width:min(100%,320px);max-width:470px;}
+  .footer-copy{font-family:'Hanken Grotesk',sans-serif;font-size:15px;line-height:1.6;color:rgba(244,244,240,0.6);}
+  .sub-form{display:flex;align-items:center;gap:8px;border:1px solid rgba(244,244,240,0.18);border-radius:999px;padding:6px 6px 6px 22px;background:rgba(244,244,240,0.04);}
+  .sub-form input{flex:1;background:none;border:none;outline:none;color:#F4F4F0;font-family:'Hanken Grotesk',sans-serif;font-size:15px;min-width:0;}
+  .sub-form input::placeholder{color:rgba(244,244,240,0.4);}
+  .sub-form button{flex:none;width:44px;height:44px;border-radius:999px;background:#CBFF3D;color:#0B0B0D;border:none;cursor:pointer;font-size:19px;display:flex;align-items:center;justify-content:center;transition:transform .2s;}
+  .sub-form button:hover{transform:translateY(-2px);}
+  .sub-msg{font-family:'Spline Sans Mono',monospace;font-size:11px;letter-spacing:0.04em;color:#CBFF3D;min-height:14px;opacity:0;transition:opacity .3s;}
+  .sub-msg.on{opacity:1;}
+
+  .footer-cols{position:relative;max-width:1400px;margin:0 auto;padding:clamp(40px,5vh,60px) clamp(16px,4vw,48px) clamp(34px,4.5vh,52px);display:grid;grid-template-columns:1.5fr repeat(auto-fit,minmax(140px,1fr));gap:36px 28px;border-top:1px solid rgba(244,244,240,0.08);}
+  .footer-col{display:flex;flex-direction:column;gap:13px;}
+  .footer-col.first{gap:14px;max-width:300px;}
+  .footer-col-title{font-family:'Spline Sans Mono',monospace;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:rgba(244,244,240,0.4);}
+  .footer-col a{font-family:'Hanken Grotesk',sans-serif;font-size:14px;color:rgba(244,244,240,0.72);text-decoration:none;transition:color .2s;}
+  .footer-col a:hover{color:#CBFF3D;}
+  .footer-brand{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:20px;display:flex;align-items:center;gap:9px;}
+  .footer-brand .dot{width:11px;height:11px;background:#CBFF3D;border-radius:50%;}
+  .footer-brand-copy{font-family:'Hanken Grotesk',sans-serif;font-size:14px;line-height:1.6;color:rgba(244,244,240,0.5);}
+  .footer-legal{position:relative;max-width:1400px;margin:0 auto;padding:18px clamp(16px,4vw,48px);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-top:1px solid rgba(244,244,240,0.08);}
+  .footer-legal span,.footer-legal a{font-family:'Spline Sans Mono',monospace;font-size:11px;letter-spacing:0.04em;color:rgba(244,244,240,0.4);text-decoration:none;transition:color .2s;}
+  .footer-legal a:hover{color:#CBFF3D;}
+  .footer-mega{position:relative;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(66px,21vw,326px);line-height:.72;letter-spacing:-0.05em;text-align:center;padding:0 6px;user-select:none;background:linear-gradient(180deg,rgba(203,255,61,0.18) 0%,#17171C 58%,#0B0B0D 100%);-webkit-background-clip:text;background-clip:text;color:transparent;}
+
+  /* Cart drawer */
+  .scrim{position:fixed;inset:0;z-index:170;background:rgba(0,0,0,0.55);opacity:0;pointer-events:none;transition:opacity .4s ease;}
+  .scrim.on{opacity:1;pointer-events:auto;}
+  .cart{position:fixed;top:0;right:0;height:100%;width:min(424px,92vw);z-index:180;background:#111114;border-left:1px solid rgba(244,244,240,0.1);display:flex;flex-direction:column;transform:translateX(105%);transition:transform .5s cubic-bezier(.76,0,.24,1);}
+  .cart.on{transform:translateX(0);}
+  .cart-head{display:flex;justify-content:space-between;align-items:center;padding:22px 24px;border-bottom:1px solid rgba(244,244,240,0.08);}
+  .cart-title{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:18px;}
+  .cart-close{background:none;border:none;color:rgba(244,244,240,0.6);font-family:'Spline Sans Mono',monospace;font-size:12px;cursor:pointer;letter-spacing:0.1em;transition:color .2s;}
+  .cart-close:hover{color:#F4F4F0;}
+  .cart-body{flex:1;overflow-y:auto;padding:8px 24px;}
+  .cart-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:14px;text-align:center;padding:60px 0;}
+  .cart-empty-label{font-family:'Spline Sans Mono',monospace;font-size:12px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(244,244,240,0.4);}
+  .cart-empty-cta{background:#CBFF3D;color:#0B0B0D;border:none;font-family:'Spline Sans Mono',monospace;font-size:12px;padding:11px 22px;border-radius:999px;cursor:pointer;font-weight:500;}
+  .cart-line{display:flex;gap:14px;padding:18px 0;border-bottom:1px solid rgba(244,244,240,0.07);}
+  .cart-thumb{width:70px;height:84px;flex:none;border-radius:10px;overflow:hidden;background:#16161A;}
+  .cart-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+  .cart-info{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0;}
+  .cart-info-top{display:flex;justify-content:space-between;gap:8px;}
+  .cart-info-name{font-family:'Hanken Grotesk',sans-serif;font-weight:600;font-size:14px;}
+  .cart-info-line{font-family:'Spline Sans Mono',monospace;font-size:13px;}
+  .cart-info-each{font-family:'Spline Sans Mono',monospace;font-size:11px;color:rgba(244,244,240,0.45);}
+  .cart-info-bot{display:flex;justify-content:space-between;align-items:center;margin-top:2px;}
+  .qty{display:flex;align-items:center;gap:0;border:1px solid rgba(244,244,240,0.16);border-radius:999px;overflow:hidden;}
+  .qty button{background:none;border:none;color:#F4F4F0;width:30px;height:28px;cursor:pointer;font-size:15px;}
+  .qty span{font-family:'Spline Sans Mono',monospace;font-size:13px;width:22px;text-align:center;}
+  .cart-remove{background:none;border:none;color:rgba(244,244,240,0.4);font-family:'Spline Sans Mono',monospace;font-size:11px;cursor:pointer;letter-spacing:0.06em;transition:color .2s;}
+  .cart-remove:hover{color:#CBFF3D;}
+  .cart-foot{padding:20px 24px;border-top:1px solid rgba(244,244,240,0.08);display:flex;flex-direction:column;gap:14px;}
+  .cart-subtotal{display:flex;justify-content:space-between;align-items:baseline;}
+  .cart-subtotal-label{font-family:'Spline Sans Mono',monospace;font-size:12px;letter-spacing:0.06em;color:rgba(244,244,240,0.6);text-transform:uppercase;}
+  .cart-subtotal-val{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:22px;}
+  .cart-checkout{width:100%;background:#CBFF3D;color:#0B0B0D;border:none;font-family:'Hanken Grotesk',sans-serif;font-weight:700;font-size:15px;padding:15px;border-radius:12px;cursor:pointer;transition:transform .15s;}
+  .cart-checkout:hover{transform:translateY(-2px);}
+  .cart-fine{font-family:'Spline Sans Mono',monospace;font-size:10.5px;letter-spacing:0.04em;color:rgba(244,244,240,0.35);text-align:center;}
+
+  /* PDP */
+  .pdp{position:fixed;inset:0;z-index:190;background:rgba(6,6,8,0.74);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;animation:fadein .3s ease;}
+  .pdp-panel{background:#0B0B0D;width:100%;min-height:100%;animation:pop .45s cubic-bezier(.16,1,.3,1);}
+  .pdp-head{display:flex;justify-content:space-between;align-items:center;padding:16px clamp(16px,4vw,48px);position:sticky;top:0;background:rgba(11,11,13,0.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(244,244,240,0.08);z-index:2;}
+  .pdp-head button{background:none;border:none;color:rgba(244,244,240,0.7);font-family:'Spline Sans Mono',monospace;font-size:12px;cursor:pointer;letter-spacing:0.04em;transition:color .2s;}
+  .pdp-head button.close{letter-spacing:0.1em;}
+  .pdp-head button:hover{color:#CBFF3D;}
+  .pdp-head button.close:hover{color:#F4F4F0;}
+  .pdp-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));}
+  .pdp-media{background:#101014;padding:clamp(22px,4vw,64px);display:flex;flex-direction:column;gap:14px;}
+  .pdp-main{width:100%;aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:#16161A;}
+  .pdp-main img{width:100%;height:100%;object-fit:cover;display:block;}
+  .pdp-thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+  .pdp-thumb{width:100%;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#16161A;display:flex;align-items:center;justify-content:center;color:rgba(244,244,240,0.3);font-family:'Spline Sans Mono',monospace;font-size:11px;letter-spacing:0.14em;}
+  .pdp-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+  .pdp-info{padding:clamp(28px,5vw,72px);display:flex;flex-direction:column;gap:20px;align-self:center;max-width:580px;}
+  .pdp-cat{font-family:'Spline Sans Mono',monospace;font-size:11px;letter-spacing:0.24em;text-transform:uppercase;color:#CBFF3D;}
+  .pdp-name{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(34px,5vw,60px);line-height:1;letter-spacing:-0.03em;margin:0;}
+  .pdp-price{font-family:'Spline Sans Mono',monospace;font-size:22px;}
+  .pdp-desc{font-family:'Hanken Grotesk',sans-serif;font-size:16px;line-height:1.6;color:rgba(244,244,240,0.62);max-width:46ch;}
+  .pdp-sizes-wrap{display:flex;flex-direction:column;gap:12px;}
+  .pdp-sizes-label{font-family:'Spline Sans Mono',monospace;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:rgba(244,244,240,0.5);}
+  .pdp-sizes{display:flex;flex-wrap:wrap;gap:10px;}
+  .pdp-size{min-width:52px;padding:11px 14px;background:none;border:1px solid rgba(244,244,240,0.2);color:#F4F4F0;font-family:'Spline Sans Mono',monospace;font-size:13px;border-radius:10px;cursor:pointer;transition:all .2s;}
+  .pdp-size:hover,.pdp-size.on{border-color:#CBFF3D;color:#CBFF3D;}
+  .pdp-add{width:100%;background:#CBFF3D;color:#0B0B0D;border:none;font-family:'Hanken Grotesk',sans-serif;font-weight:700;font-size:16px;padding:17px;border-radius:12px;cursor:pointer;margin-top:6px;transition:transform .15s;}
+  .pdp-add:hover{transform:translateY(-2px);}
+  .pdp-fine{display:flex;flex-direction:column;gap:10px;margin-top:6px;border-top:1px solid rgba(244,244,240,0.08);padding-top:18px;}
+  .pdp-fine span{font-family:'Spline Sans Mono',monospace;font-size:12px;color:rgba(244,244,240,0.5);}
+
+  .hidden{display:none !important;}
+  .reveal-on{opacity:1 !important;transform:none !important;}
+</style>
+</head>
+<body>
+
+<!-- Loader -->
+<div class="loader" id="loader">
+  <div class="loader-brand">MERIDIAN</div>
+  <div class="loader-timer" id="loaderTimer">000</div>
+  <div class="loader-bar"><i id="loaderBar"></i></div>
+  <div class="loader-label">Loading the market</div>
+</div>
+
+<!-- Nav -->
+<header class="nav" id="nav">
+  <a href="#top" class="brand"><span class="dot"></span>MERIDIAN</a>
+  <nav class="nav-links" id="navLinks"></nav>
+  <div class="nav-right">
+    <button class="menu-btn" id="menuBtn">MENU</button>
+    <button class="cart-btn" id="cartBtn">Cart <span id="cartCount">(0)</span></button>
+  </div>
+</header>
+
+<!-- Mobile menu -->
+<div class="mobile-menu hidden" id="mobileMenu">
+  <div class="mobile-menu-top">
+    <span class="brand"><span class="dot"></span>MERIDIAN</span>
+    <button class="mobile-menu-close" id="mobileMenuClose">CLOSE</button>
+  </div>
+  <div class="mobile-menu-list" id="mobileMenuList"></div>
+  <div class="mobile-menu-foot">Merch Drop / Vol. 01</div>
+</div>
+
+<!-- Hero -->
+<section id="top" class="hero">
+  <div class="hero-bg" id="heroBg"></div>
+  <div class="hero-grad-1"></div>
+  <div class="hero-grad-2"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-inner" id="heroInner">
+    <div class="hero-eyebrow-wrap"><span class="hero-eyebrow">Merch Drop / Vol. 01</span></div>
+    <h1 class="hero-h1">
+      <span class="line line-1"><span>Welcome to the</span></span>
+      <span class="line line-2"><span>Meridian Market</span></span>
+    </h1>
+    <p class="hero-sub">Your kit. Your move.</p>
+  </div>
+  <div class="hero-hint" id="heroHint">
+    <span class="hero-hint-label">Scroll to enter</span>
+    <span class="hero-hint-mouse"><i></i></span>
+  </div>
+</section>
+
+<!-- Showcases -->
+<div id="showcases"></div>
+
+<!-- Manifesto -->
+<section class="manifesto" data-reveal>
+  <div class="manifesto-inner">
+    <span class="manifesto-eyebrow">Manifesto</span>
+    <h2 class="manifesto-h">Built for people who move first and <span class="accent">explain later.</span></h2>
+    <div class="manifesto-grid">
+      <p class="manifesto-copy">This is placeholder editorial copy standing in for the brand story. Every product in the drop is a small object with an outsized point of view — engineered to be lived in, not just looked at. Replace this with the real narrative when it's ready.</p>
+      <div class="manifesto-list">
+        <div class="manifesto-row"><span class="manifesto-key">Design ethos</span><span class="manifesto-val">Considered</span></div>
+        <div class="manifesto-row"><span class="manifesto-key">Materials</span><span class="manifesto-val">Premium placeholder</span></div>
+        <div class="manifesto-row"><span class="manifesto-key">Edition</span><span class="manifesto-val">Vol. 01 · Limited</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Product grid -->
+<section id="product-grid" class="grid-section">
+  <div class="grid-head">
+    <h2 class="grid-title">All Products</h2>
+    <span class="grid-count">12 items · the full drop</span>
+  </div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<!-- Reviews -->
+<section class="reviews-section">
+  <div class="reviews-head">
+    <span class="reviews-eyebrow">Reviews</span>
+    <h2 class="reviews-title">What people are saying</h2>
+  </div>
+  <div class="marquee">
+    <div class="marquee-track" id="marqueeTrack"></div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="footer-glow"></div>
+  <div class="footer-top">
+    <div class="footer-lead">
+      <span class="footer-eyebrow"><span class="rule"></span>Vol. 02 loading</span>
+      <h2 class="footer-h">Never miss<br>a drop.</h2>
+    </div>
+    <div class="footer-sub">
+      <span class="footer-copy">Early access, restocks, and the next release — straight to your inbox. No noise, ever.</span>
+      <form class="sub-form" id="subForm">
+        <input type="email" placeholder="you@email.com" aria-label="Email address" required>
+        <button type="submit" aria-label="Subscribe">→</button>
+      </form>
+      <span class="sub-msg" id="subMsg">Thanks — you're on the list.</span>
+    </div>
+  </div>
+  <div class="footer-cols">
+    <div class="footer-col first">
+      <span class="footer-brand"><span class="dot"></span>MERIDIAN</span>
+      <p class="footer-brand-copy">Placeholder merch for people who move first. Your kit. Your move.</p>
+    </div>
+    <div class="footer-col">
+      <span class="footer-col-title">Shop</span>
+      <a href="#product-grid">All Products</a>
+      <a href="#f-signal">Outerwear</a>
+      <a href="#f-reserve">Drinkware</a>
+    </div>
+    <div class="footer-col">
+      <span class="footer-col-title">Support</span>
+      <a href="#">FAQ</a>
+      <a href="#">Contact</a>
+      <a href="#">Shipping</a>
+    </div>
+    <div class="footer-col">
+      <span class="footer-col-title">Follow</span>
+      <a href="#">Instagram</a>
+      <a href="#">TikTok</a>
+      <a href="#">X / Twitter</a>
+    </div>
+    <div class="footer-col">
+      <span class="footer-col-title">Legal</span>
+      <a href="#">Terms of Use</a>
+      <a href="#">Privacy</a>
+    </div>
+  </div>
+  <div class="footer-legal">
+    <span>© 2026 Meridian Market · Merch Drop Vol. 01</span>
+    <a href="#top">Back to top ↑</a>
+  </div>
+  <div aria-hidden="true" class="footer-mega">MERIDIAN</div>
+</footer>
+
+<!-- Cart scrim + drawer -->
+<div class="scrim" id="scrim"></div>
+<aside class="cart" id="cart">
+  <div class="cart-head">
+    <span class="cart-title">Cart <span id="cartCount2">(0)</span></span>
+    <button class="cart-close" id="cartClose">CLOSE</button>
+  </div>
+  <div class="cart-body" id="cartBody"></div>
+  <div class="cart-foot">
+    <div class="cart-subtotal">
+      <span class="cart-subtotal-label">Subtotal</span>
+      <span class="cart-subtotal-val" id="subtotal">$0</span>
+    </div>
+    <button class="cart-checkout">Checkout</button>
+    <span class="cart-fine">Placeholder checkout — not a real transaction</span>
+  </div>
+</aside>
+
+<!-- PDP modal mount -->
+<div id="pdpMount"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  // ---------- Data ----------
+  const featured = [
+    {id:'signal',   n:'01', slot:'signal',   name:'Signal Hoodie',      cat:'Outerwear', priceN:135,  life:'images/signal-life.jpg',   img:'images/signal-product.jpg',   blurb:'Heavyweight brushed fleece with a reflective mark. Built for the long hold.'},
+    {id:'reserve',  n:'02', slot:'reserve',  name:'Reserve Bottle',     cat:'Drinkware', priceN:55,   life:'images/reserve-life.jpg',  img:'images/reserve-product.jpg',  blurb:'A flat-form stainless flask engineered to slot right beside your notebook.'},
+    {id:'nocturne', n:'03', slot:'nocturne', name:'Nocturne Bomber',    cat:'Outerwear', priceN:740,  life:'images/nocturne-life.jpg', img:'images/nocturne-product.jpg', blurb:'Matte shell, feather-lined, sealed seams. Quiet luxury for loud moves.'},
+    {id:'apex',     n:'04', slot:'apex',     name:'Apex Lounge Chair',  cat:'Objects',   priceN:3000, life:'images/apex-life.jpg',     img:'images/apex-product.jpg',     blurb:'A sculpted seat in electric trim — a statement asset for any room.'}
+  ];
+
+  const products = [
+    {id:'nocturne',       name:'Nocturne Bomber',   cat:'Outerwear',  priceN:740,  img:'images/nocturne-product.jpg'},
+    {id:'feather-mug',    name:'Feather Mug',       cat:'Drinkware',  priceN:60,   img:''},
+    {id:'signal',         name:'Signal Hoodie',     cat:'Outerwear',  priceN:135,  img:'images/signal-product.jpg'},
+    {id:'market-cap',     name:'Market Cap',        cat:'Headwear',   priceN:35,   img:'images/market-cap-product.jpg'},
+    {id:'apex',           name:'Apex Lounge Chair', cat:'Objects',    priceN:3000, img:'images/apex-product.jpg'},
+    {id:'reserve',        name:'Reserve Bottle',    cat:'Drinkware',  priceN:55,   img:'images/reserve-product.jpg'},
+    {id:'shadow-hoodie',  name:'Shadow Hoodie',     cat:'Outerwear',  priceN:95,   img:'images/shadow-hoodie-product.jpg'},
+    {id:'neon-watch',     name:'Neon Watch',        cat:'Accessories',priceN:330,  img:'images/neon-watch-product.jpg'},
+    {id:'long-hold-tee',  name:'Long Hold Tee',     cat:'Tops',       priceN:45,   img:'images/long-hold-tee-product.jpg'},
+    {id:'feather-cap',    name:'Feather Cap',       cat:'Headwear',   priceN:35,   img:'images/feather-cap-product.jpg'},
+    {id:'heather-hoodie', name:'Heather Hoodie',    cat:'Outerwear',  priceN:95,   img:'images/heather-hoodie-product.jpg'},
+    {id:'espresso-set',   name:'Espresso Set',      cat:'Objects',    priceN:55,   img:'images/espresso-set-product.jpg'}
+  ];
+
+  const reviews = [
+    {name:'A. Rivera',   tag:'Verified buyer', text:'The hoodie fabric is unreal — heavier than I expected and it holds its shape wash after wash.'},
+    {name:'M. Chen',     tag:'Verified buyer', text:'The packaging alone felt premium. The bottle basically lives in my bag now.'},
+    {name:'J. Okafor',   tag:'Verified buyer', text:'Fit is spot on. I ordered a second one in black the same week it arrived.'},
+    {name:'S. Delaney',  tag:'Verified buyer', text:'Fast shipping and a flawless print. It looks exactly like the photos.'},
+    {name:'K. Yamamoto', tag:'Verified buyer', text:'The chair is a genuine conversation piece. Worth every single cent.'}
+  ];
+
+  const sizes = ['XS','S','M','L','XL'];
+  const fmt = n => '$' + Number(n).toLocaleString('en-US');
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  // ---------- State ----------
+  const state = { cart:[], cartOpen:false, menuOpen:false, pdp:null };
+
+  // ---------- Nav links ----------
+  const navLinks = document.getElementById('navLinks');
+  const mobileMenuList = document.getElementById('mobileMenuList');
+  featured.forEach(f => {
+    const a = document.createElement('a');
+    a.href = '#f-' + f.slot; a.textContent = f.name;
+    navLinks.appendChild(a);
+    const m = document.createElement('a');
+    m.href = '#f-' + f.slot; m.textContent = f.name;
+    m.addEventListener('click', closeMenu);
+    mobileMenuList.appendChild(m);
+  });
+  const allNav = document.createElement('a');
+  allNav.href = '#product-grid'; allNav.textContent = 'All Products';
+  navLinks.appendChild(allNav);
+  const allMob = document.createElement('a');
+  allMob.href = '#product-grid'; allMob.textContent = 'All Products';
+  allMob.addEventListener('click', closeMenu);
+  mobileMenuList.appendChild(allMob);
+
+  // ---------- Showcases ----------
+  const showcasesEl = document.getElementById('showcases');
+  featured.forEach(f => {
+    const sec = document.createElement('section');
+    sec.id = 'f-' + f.slot;
+    sec.className = 'showcase';
+    sec.setAttribute('data-showcase','');
+    sec.innerHTML = `
+      <div class="showcase-sticky">
+        <div class="showcase-life" data-life><img src="${esc(f.life)}" alt="${esc(f.name)} lifestyle" loading="lazy"></div>
+        <div class="showcase-grad"></div>
+        <div class="showcase-index" data-idx>${f.n}</div>
+        <div class="showcase-meta" data-meta>
+          <span class="showcase-cat"><span class="rule"></span>${esc(f.cat)} · ${fmt(f.priceN)}</span>
+          <h2 class="showcase-name">${esc(f.name)}</h2>
+          <p class="showcase-blurb">${esc(f.blurb)}</p>
+          <button class="showcase-cta" data-view="${f.id}">View product →</button>
+        </div>
+      </div>`;
+    showcasesEl.appendChild(sec);
+    sec.querySelector('[data-view]').addEventListener('click', () => openPdp(f));
+  });
+
+  // ---------- Grid ----------
+  const grid = document.getElementById('grid');
+  products.forEach(p => {
+    const card = document.createElement('article');
+    card.className = 'card';
+    card.setAttribute('data-reveal','');
+    const media = p.img
+      ? `<img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy">`
+      : `<div class="card-media-placeholder">${esc(p.name)}</div>`;
+    card.innerHTML = `
+      <div class="card-media">
+        <button class="card-cover" aria-label="View ${esc(p.name)}" data-open></button>
+        ${media}
+        <button class="card-quick" data-add>+ Quick add</button>
+      </div>
+      <div class="card-row">
+        <button class="card-name" data-open>${esc(p.name)}</button>
+        <span class="card-price">${fmt(p.priceN)}</span>
+      </div>
+      <span class="card-cat">${esc(p.cat)}</span>`;
+    card.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); openPdp(p); }));
+    card.querySelector('[data-add]').addEventListener('click', e => { e.stopPropagation(); addToCart(p); });
+    grid.appendChild(card);
+  });
+
+  // ---------- Reviews marquee (duplicated for seamless loop) ----------
+  const track = document.getElementById('marqueeTrack');
+  function pushReview(r){
+    const el = document.createElement('div');
+    el.className = 'review';
+    el.innerHTML = `
+      <span class="review-stars">★★★★★</span>
+      <p class="review-text">"${esc(r.text)}"</p>
+      <div style="display:flex;flex-direction:column;gap:2px;">
+        <span class="review-name">${esc(r.name)}</span>
+        <span class="review-tag">${esc(r.tag)}</span>
+      </div>`;
+    track.appendChild(el);
+  }
+  reviews.forEach(pushReview);
+  reviews.forEach(pushReview);
+
+  // ---------- Loader ----------
+  const loader = document.getElementById('loader');
+  const loaderTimer = document.getElementById('loaderTimer');
+  const loaderBar = document.getElementById('loaderBar');
+  const dur = 2400, start = performance.now();
+  function loaderStep(t){
+    const p = Math.min(1, (t - start) / dur);
+    const e = 1 - Math.pow(1 - p, 3);
+    loaderTimer.textContent = String(Math.round(e * 100)).padStart(3,'0');
+    loaderBar.style.transform = 'scaleX(' + e + ')';
+    if (p < 1) requestAnimationFrame(loaderStep);
+    else {
+      loader.style.transform = 'translateY(-101%)';
+      loader.style.opacity = '0';
+      setTimeout(() => { loader.classList.add('hidden'); onScroll(); }, 900);
+    }
+  }
+  requestAnimationFrame(loaderStep);
+
+  // ---------- Menu + Cart open/close ----------
+  const menuBtn = document.getElementById('menuBtn');
+  const mobileMenu = document.getElementById('mobileMenu');
+  const mobileMenuClose = document.getElementById('mobileMenuClose');
+  function openMenu(){ state.menuOpen = true; mobileMenu.classList.remove('hidden'); lockScroll(); }
+  function closeMenu(){ state.menuOpen = false; mobileMenu.classList.add('hidden'); unlockScrollIfIdle(); }
+  menuBtn.addEventListener('click', openMenu);
+  mobileMenuClose.addEventListener('click', closeMenu);
+
+  const cartBtn = document.getElementById('cartBtn');
+  const cart = document.getElementById('cart');
+  const scrim = document.getElementById('scrim');
+  const cartClose = document.getElementById('cartClose');
+  function openCart(){ state.cartOpen = true; cart.classList.add('on'); scrim.classList.add('on'); state.menuOpen && closeMenu(); lockScroll(); }
+  function closeCart(){ state.cartOpen = false; cart.classList.remove('on'); scrim.classList.remove('on'); unlockScrollIfIdle(); }
+  cartBtn.addEventListener('click', openCart);
+  cartClose.addEventListener('click', closeCart);
+  scrim.addEventListener('click', closeCart);
+
+  function lockScroll(){ document.documentElement.style.overflow = 'hidden'; }
+  function unlockScrollIfIdle(){ if (!state.cartOpen && !state.menuOpen && !state.pdp) document.documentElement.style.overflow = ''; }
+
+  // ---------- Cart ----------
+  const cartBody = document.getElementById('cartBody');
+  const cartCountEl = document.getElementById('cartCount');
+  const cartCount2El = document.getElementById('cartCount2');
+  const subtotalEl = document.getElementById('subtotal');
+
+  function addToCart(p){
+    const i = state.cart.findIndex(x => x.id === p.id);
+    if (i >= 0) state.cart[i].qty += 1;
+    else state.cart.push({ id:p.id, name:p.name, priceN:p.priceN, img:p.img || '', qty:1 });
+    if (state.pdp) closePdp();
+    renderCart(); openCart();
+  }
+  function incLine(id){ const it = state.cart.find(x => x.id === id); if (it) { it.qty += 1; renderCart(); } }
+  function decLine(id){
+    const idx = state.cart.findIndex(x => x.id === id);
+    if (idx < 0) return;
+    if (state.cart[idx].qty > 1) state.cart[idx].qty -= 1;
+    else state.cart.splice(idx, 1);
+    renderCart();
+  }
+  function removeLine(id){ state.cart = state.cart.filter(x => x.id !== id); renderCart(); }
+
+  function renderCart(){
+    const count = state.cart.reduce((a,c) => a + c.qty, 0);
+    const subtotal = state.cart.reduce((a,c) => a + c.priceN * c.qty, 0);
+    cartCountEl.textContent = '(' + count + ')';
+    cartCount2El.textContent = '(' + count + ')';
+    subtotalEl.textContent = fmt(subtotal);
+    cartBody.innerHTML = '';
+    if (!state.cart.length){
+      const empty = document.createElement('div');
+      empty.className = 'cart-empty';
+      empty.innerHTML = `
+        <span class="cart-empty-label">Your cart is empty</span>
+        <button class="cart-empty-cta" id="emptyCta">Start shopping</button>`;
+      cartBody.appendChild(empty);
+      empty.querySelector('#emptyCta').addEventListener('click', closeCart);
+      return;
+    }
+    state.cart.forEach(c => {
+      const line = document.createElement('div');
+      line.className = 'cart-line';
+      const thumb = c.img
+        ? `<div class="cart-thumb"><img src="${esc(c.img)}" alt=""></div>`
+        : `<div class="cart-thumb" style="display:flex;align-items:center;justify-content:center;color:rgba(244,244,240,0.35);font-family:'Spline Sans Mono',monospace;font-size:10px;letter-spacing:0.1em;">IMG</div>`;
+      line.innerHTML = `
+        ${thumb}
+        <div class="cart-info">
+          <div class="cart-info-top">
+            <span class="cart-info-name">${esc(c.name)}</span>
+            <span class="cart-info-line">${fmt(c.priceN * c.qty)}</span>
+          </div>
+          <span class="cart-info-each">${fmt(c.priceN)} each</span>
+          <div class="cart-info-bot">
+            <div class="qty">
+              <button data-dec>−</button>
+              <span>${c.qty}</span>
+              <button data-inc>+</button>
+            </div>
+            <button class="cart-remove" data-rm>Remove</button>
+          </div>
+        </div>`;
+      line.querySelector('[data-inc]').addEventListener('click', () => incLine(c.id));
+      line.querySelector('[data-dec]').addEventListener('click', () => decLine(c.id));
+      line.querySelector('[data-rm]').addEventListener('click', () => removeLine(c.id));
+      cartBody.appendChild(line);
+    });
+  }
+  renderCart();
+
+  // ---------- PDP ----------
+  const pdpMount = document.getElementById('pdpMount');
+  function openPdp(p){
+    state.pdp = p;
+    const mainImg = p.img || p.life || '';
+    const t1 = p.life || p.img || '';
+    const t2 = p.img || p.life || '';
+    const t3 = p.img || p.life || '';
+    const thumbHtml = src => src
+      ? `<div class="pdp-thumb"><img src="${esc(src)}" alt=""></div>`
+      : `<div class="pdp-thumb">IMG</div>`;
+    pdpMount.innerHTML = `
+      <div class="pdp" id="pdpEl">
+        <div class="pdp-panel">
+          <div class="pdp-head">
+            <button data-close>← Back to shop</button>
+            <button class="close" data-close>CLOSE</button>
+          </div>
+          <div class="pdp-body">
+            <div class="pdp-media">
+              <div class="pdp-main">${mainImg ? `<img src="${esc(mainImg)}" alt="${esc(p.name)}">` : `<div class="pdp-thumb" style="width:100%;height:100%;">IMG</div>`}</div>
+              <div class="pdp-thumbs">
+                ${thumbHtml(t1)}
+                ${thumbHtml(t2)}
+                ${thumbHtml(t3)}
+              </div>
+            </div>
+            <div class="pdp-info">
+              <span class="pdp-cat">${esc(p.cat)}</span>
+              <h2 class="pdp-name">${esc(p.name)}</h2>
+              <div class="pdp-price">${fmt(p.priceN)}</div>
+              <p class="pdp-desc">A placeholder product description. Crafted from premium placeholder materials with an obsessive eye for detail — swap this copy for the real story before launch.</p>
+              <div class="pdp-sizes-wrap">
+                <span class="pdp-sizes-label">Size</span>
+                <div class="pdp-sizes">
+                  ${sizes.map((sz,i) => `<button class="pdp-size${i===2?' on':''}" data-size="${esc(sz)}">${esc(sz)}</button>`).join('')}
+                </div>
+              </div>
+              <button class="pdp-add" data-add>Add to cart — ${fmt(p.priceN)}</button>
+              <div class="pdp-fine">
+                <span>— Free carbon-neutral shipping over $75</span>
+                <span>— 30-day returns, no questions</span>
+                <span>— Placeholder specs — swap in real detail later</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    const el = document.getElementById('pdpEl');
+    el.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closePdp));
+    el.querySelectorAll('.pdp-size').forEach(b => b.addEventListener('click', () => {
+      el.querySelectorAll('.pdp-size').forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+    }));
+    el.querySelector('[data-add]').addEventListener('click', () => addToCart(p));
+    lockScroll();
+  }
+  function closePdp(){ state.pdp = null; pdpMount.innerHTML = ''; unlockScrollIfIdle(); }
+
+  // ---------- Newsletter ----------
+  const subForm = document.getElementById('subForm');
+  const subMsg = document.getElementById('subMsg');
+  subForm.addEventListener('submit', e => {
+    e.preventDefault();
+    subMsg.classList.add('on');
+    subForm.querySelector('input').value = '';
+    setTimeout(() => subMsg.classList.remove('on'), 3800);
+  });
+
+  // ---------- ESC to close ----------
+  window.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (state.pdp) return closePdp();
+    if (state.cartOpen) return closeCart();
+    if (state.menuOpen) return closeMenu();
+  });
+
+  // ---------- Scroll effects ----------
+  const nav = document.getElementById('nav');
+  const heroInner = document.getElementById('heroInner');
+  const heroBg = document.getElementById('heroBg');
+  const heroHint = document.getElementById('heroHint');
+  const seg = (v,a,b) => Math.max(0, Math.min(1, (v - a) / (b - a)));
+  const k = 1; // parallax intensity
+
+  let ticking = false;
+  function onScroll(){
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      const y = window.scrollY || window.pageYOffset || 0;
+      const vh = window.innerHeight;
+
+      if (y > vh * 0.5) nav.classList.add('scrolled');
+      else nav.classList.remove('scrolled');
+
+      const p = Math.min(1, y / vh);
+      heroInner.style.transform = `translateY(${p * 90 * k}px) scale(${1 - p * 0.06})`;
+      heroInner.style.opacity = String(Math.max(0, 1 - p * 1.15));
+      const pb = Math.min(1.2, y / vh);
+      heroBg.style.transform = `translateY(${pb * 46 * k}px) scale(${1 + pb * 0.04})`;
+      heroHint.style.opacity = String(Math.max(0, 1 - y / (vh * 0.4)));
+
+      document.querySelectorAll('[data-showcase]').forEach(sec => {
+        const r = sec.getBoundingClientRect();
+        const total = sec.offsetHeight - vh;
+        let sp = total > 0 ? (-r.top) / total : 0;
+        sp = Math.max(0, Math.min(1, sp));
+        const life = sec.querySelector('[data-life]');
+        const meta = sec.querySelector('[data-meta]');
+        const idx = sec.querySelector('[data-idx]');
+        if (life) life.style.transform = `translateY(${sp * -64 * k}px) scale(${1.15 - 0.11 * sp})`;
+        if (idx){
+          idx.style.transform = `translateY(${sp * -130 * k}px)`;
+          idx.style.opacity = String(0.05 + 0.06 * seg(sp, 0.08, 0.6));
+        }
+        if (meta){
+          const inn = seg(sp, 0, 0.16);
+          const out = 1 - seg(sp, 0.84, 1);
+          meta.style.opacity = String(Math.min(inn, out));
+          meta.style.transform = `translateY(${(1 - inn) * 46 - (1 - out) * 34}px)`;
+        }
+      });
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive:true });
+  window.addEventListener('resize', onScroll, { passive:true });
+  onScroll();
+
+  // ---------- Reveal on scroll ----------
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting){
+        en.target.classList.add('reveal-on');
+        io.unobserve(en.target);
+      }
+    });
+  }, { threshold:0.14, rootMargin:'0px 0px -7% 0px' });
+  document.querySelectorAll('[data-reveal]').forEach((el, i) => {
+    el.style.transitionDelay = ((i % 3) * 0.07) + 's';
+    io.observe(el);
+  });
+})();
+</script>
+</body>
+</html>
